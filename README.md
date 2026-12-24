@@ -16,4 +16,4 @@
 釋義與造句為教學用改寫，正式印刷或考試前請老師再檢視。
 
 ## 線上瀏覽（GitHub Pages）
-網址：`https://marypingu213.github.io/chengyu-practice/web/`
+網址：`https://marypingu213-code.github.io/chengyu-practice/web/`
