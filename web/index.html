@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>國語成語練習｜12 個成語圖卡</title>
+<style>
+  :root { --bg:#fff8ec; --card:#ffffff; --pink:#f4a6a6; --mint:#a8dcc0; --yellow:#ffd97a; --blue:#8fc7ef; --text:#4a4035; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif; background:var(--bg); color:var(--text); }
+  header { text-align:center; padding:28px 16px 12px; }
+  header h1 { margin:0 0 6px; font-size:2em; }
+  header p { margin:0; color:#8a7b6a; }
+  nav { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:16px 0; }
+  nav button, .btn { background:var(--pink); color:#fff; border:none; padding:10px 18px; border-radius:24px; cursor:pointer; font-size:1em; }
+  nav button.active { background:var(--mint); }
+  nav button:hover, .btn:hover { filter:brightness(1.05); }
+  .search { display:block; margin:0 auto 18px; padding:10px 16px; width:min(420px,90%); border:2px solid var(--yellow); border-radius:24px; font-size:1em; }
+  main { max-width:1100px; margin:0 auto; padding:0 16px 40px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:18px; }
+  .card { background:var(--card); border-radius:18px; overflow:hidden; box-shadow:0 4px 12px rgba(0,0,0,.08); cursor:pointer; transition:transform .15s; text-align:center; }
+  .card:hover { transform:translateY(-4px); }
+  .card img { width:100%; display:block; aspect-ratio:3/4; object-fit:cover; }
+  .card .name { font-size:1.4em; font-weight:bold; padding:10px 0 2px; letter-spacing:.1em; }
+  .card .no { color:#b0a090; font-size:.9em; padding-bottom:12px; }
+  .panel { display:none; background:#fff; border-radius:18px; padding:24px; box-shadow:0 4px 12px rgba(0,0,0,.08); max-width:640px; margin:0 auto; }
+  .panel.show { display:block; }
+  .modal { position:fixed; inset:0; background:rgba(60,45,30,.55); display:none; align-items:center; justify-content:center; padding:16px; z-index:10; }
+  .modal.show { display:flex; }
+  .modal-box { background:#fff; border-radius:18px; max-width:640px; width:100%; max-height:92vh; overflow:auto; padding:20px; position:relative; display:flex; gap:20px; flex-wrap:wrap; }
+  .modal-box img { width:min(260px,100%); border-radius:12px; }
+  .modal-info { flex:1; min-width:220px; }
+  .modal-info h2 { margin:0 0 8px; font-size:2em; color:#d46b6b; }
+  .modal-info .label { font-weight:bold; color:#5a9e7c; margin-top:12px; }
+  .close { position:absolute; top:8px; right:12px; background:none; border:none; font-size:2em; cursor:pointer; color:#888; }
+  .quiz-q { font-size:1.2em; margin-bottom:14px; line-height:1.7; }
+  .options { display:grid; gap:10px; }
+  .opt { background:#fdf3e1; border:2px solid #f3dca8; padding:12px; border-radius:12px; cursor:pointer; text-align:left; font-size:1em; }
+  .opt.right { background:#d9f2e3; border-color:#7fc79b; }
+  .opt.wrong { background:#fbd9d9; border-color:#e88; }
+  #score { margin-top:14px; font-weight:bold; color:#5a9e7c; }
+  .hidden { display:none !important; }
+  footer { text-align:center; color:#a09080; font-size:.9em; padding:20px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🐰 國語成語練習</h1>
+  <p>點擊圖卡可查看釋義與造句；也可以切換到「成語測驗」練習。</p>
+</header>
+
+<nav>
+  <button id="tabCards" class="active">成語圖卡</button>
+  <button id="tabQuiz">成語測驗</button>
+</nav>
+
+<main>
+  <section id="cardsView">
+    <input class="search" id="searchBox" type="search" placeholder="搜尋成語或釋義…">
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="quizView" class="panel">
+    <div class="quiz-q" id="quizQ"></div>
+    <div class="options" id="quizOpts"></div>
+    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn" id="nextBtn">下一題</button>
+      <button class="btn" id="resetBtn" style="background:var(--blue)">重新開始</button>
+    </div>
+    <div id="score"></div>
+  </section>
+</main>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <button class="close" id="closeModal" aria-label="關閉">×</button>
+    <img id="mImg" src="" alt="">
+    <div class="modal-info">
+      <div id="mNo" style="color:#b0a090"></div>
+      <h2 id="mName"></h2>
+      <div class="label">釋義</div>
+      <div id="mMeaning"></div>
+      <div class="label">造句示例</div>
+      <div id="mSentence"></div>
+    </div>
+  </div>
+</div>
+
+<footer>國語成語練習 · 適合國小二年級學生</footer>
+
+<script>
+const IDIOMS = [
+  { name:"守株待兔", img:"images/image_d7e8bb46-1fdc-4061-ac7d-626e35c55db4.png",
+    meaning:"比喻固守舊有的經驗，不知變通，或心存僥倖。",
+    sentence:"做事要懂得變通，不能守株待兔。" },
+  { name:"幸災樂禍", img:"images/image_a1945200-0459-46c3-b3e8-71f1d60406a7.png",
+    meaning:"看到別人遭遇災禍而心裡高興。",
+    sentence:"朋友受傷時，我們應該關心他，不該幸災樂禍。" },
+  { name:"以卵擊石", img:"images/image_a9a3b08f-59dc-47ad-a7a9-f820d1532d95.png",
+    meaning:"拿雞蛋去碰石頭，比喻力量懸殊，不自量力。",
+    sentence:"對方實力太強，我們硬碰硬就是以卵擊石。" },
+  { name:"七手八腳", img:"images/image_be7f88c8-ca3f-4c64-b405-a83e88fddbd9.png",
+    meaning:"形容許多人一起忙亂地做事。",
+    sentence:"大家七手八腳地把教室布置好了。" },
+  { name:"河東獅吼", img:"images/image_371877a8-1f9f-41ce-87e1-3a520cc72df1.png",
+    meaning:"形容情緒激動時大聲怒吼。",
+    sentence:"他被吵醒後，像河東獅吼一樣大聲叫嚷。" },
+  { name:"赤手空拳", img:"images/image_32d297ad-6517-4f83-b7ac-34c5aa4096e4.png",
+    meaning:"形容沒有任何工具或依靠。",
+    sentence:"他赤手空拳，把掉進水溝的小狗救了上來。" },
+  { name:"水深火熱", img:"images/image_8766d48e-77b0-4672-8435-5bf963f131c0.png",
+    meaning:"比喻處境非常困苦、危險。",
+    sentence:"災區的居民身處水深火熱之中，大家都盼望救援。" },
+  { name:"天馬行空", img:"images/image_65533d86-8570-42aa-a098-9619e119ccd0.png",
+    meaning:"比喻想像或文思自由奔放，不受拘束。",
+    sentence:"他的故事天馬行空，每一頁都充滿驚喜。" },
+  { name:"氣急敗壞", img:"images/image_3e013482-f2a9-4ef4-bdd0-9fc4afa4c8da.png",
+    meaning:"因著急或生氣而慌張失態。",
+    sentence:"他忘了帶作業，氣急敗壞地跑回家拿。" },
+  { name:"平心靜氣", img:"images/image_6a7ed04d-8768-4d62-990b-08d2c64f41f3.png",
+    meaning:"心情平靜，不急不躁。",
+    sentence:"考試遇到難題時，要平心靜氣地想一想。" },
+  { name:"平易近人", img:"images/image_56e73623-21b1-4c58-b007-a8c931aa203a.png",
+    meaning:"態度和藹，容易親近。",
+    sentence:"王老師很平易近人，同學都喜歡找她聊天。" },
+  { name:"對牛彈琴", img:"images/image_dfff57e2-71ba-477e-b5e0-a665f7b6439c.png",
+    meaning:"比喻對不懂道理的人說話，白費力氣。",
+    sentence:"他根本不想聽，我講再多也是對牛彈琴。" }
+];
+
+const grid = document.getElementById("grid");
+const searchBox = document.getElementById("searchBox");
+
+function renderCards(list) {
+  grid.innerHTML = "";
+  list.forEach(item => {
+    const i = IDIOMS.indexOf(item);
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <img src="${item.img}" alt="${item.name}" loading="lazy">
+      <div class="name">${item.name}</div>
+      <div class="no">第 ${i + 1} 個成語</div>`;
+    card.addEventListener("click", () => openModal(item, i));
+    grid.appendChild(card);
+  });
+}
+
+searchBox.addEventListener("input", () => {
+  const q = searchBox.value.trim();
+  renderCards(IDIOMS.filter(x => x.name.includes(q) || x.meaning.includes(q)));
+});
+
+const modal = document.getElementById("modal");
+function openModal(item, i) {
+  document.getElementById("mImg").src = item.img;
+  document.getElementById("mImg").alt = item.name;
+  document.getElementById("mNo").textContent = `第 ${i + 1} 個成語`;
+  document.getElementById("mName").textContent = item.name;
+  document.getElementById("mMeaning").textContent = item.meaning;
+  document.getElementById("mSentence").textContent = item.sentence;
+  modal.classList.add("show");
+}
+document.getElementById("closeModal").addEventListener("click", () => modal.classList.remove("show"));
+modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("show"); });
+
+let score = 0, total = 0, answered = false, current = null;
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+function nextQuestion() {
+  answered = false;
+  current = IDIOMS[Math.floor(Math.random() * IDIOMS.length)];
+  const wrongs = shuffle(IDIOMS.filter(x => x !== current)).slice(0, 3);
+  const options = shuffle([current, ...wrongs]);
+  document.getElementById("quizQ").textContent = `請選出「${current.meaning}」所描述的成語：`;
+  const box = document.getElementById("quizOpts");
+  box.innerHTML = "";
+  options.forEach(opt => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = opt.name;
+    b.addEventListener("click", () => choose(b, opt));
+    box.appendChild(b);
+  });
+}
+
+function choose(btn, opt) {
+  if (answered) return;
+  answered = true;
+  total++;
+  if (opt === current) {
+    score++;
+    btn.classList.add("right");
+  } else {
+    btn.classList.add("wrong");
+    [...document.querySelectorAll(".opt")].forEach(o => {
+      if (o.textContent === current.name) o.classList.add("right");
+    });
+  }
+  document.getElementById("score").textContent = `得分：${score} / ${total}`;
+}
+
+document.getElementById("nextBtn").addEventListener("click", nextQuestion);
+document.getElementById("resetBtn").addEventListener("click", () => {
+  score = 0; total = 0;
+  document.getElementById("score").textContent = "";
+  nextQuestion();
+});
+
+const tabCards = document.getElementById("tabCards");
+const tabQuiz = document.getElementById("tabQuiz");
+tabCards.addEventListener("click", () => {
+  tabCards.classList.add("active"); tabQuiz.classList.remove("active");
+  document.getElementById("cardsView").classList.remove("hidden");
+  document.getElementById("quizView").classList.remove("show");
+});
+tabQuiz.addEventListener("click", () => {
+  tabQuiz.classList.add("active"); tabCards.classList.remove("active");
+  document.getElementById("cardsView").classList.add("hidden");
+  document.getElementById("quizView").classList.add("show");
+  if (!current) nextQuestion();
+});
+
+renderCards(IDIOMS);
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>成語橫版列印（一張一頁）</title>
+<style>
+  @page { size: A4 landscape; margin: 8mm; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif; color:#333; }
+  .toolbar { padding:12px; text-align:center; background:#fff8ec; position:sticky; top:0; z-index:5; }
+  .toolbar button { margin:4px; padding:8px 16px; border:none; border-radius:20px; background:#f4a6a6; color:#fff; font-size:15px; cursor:pointer; }
+  .toolbar button.on { background:#a8dcc0; color:#333; }
+  .page { width:281mm; height:194mm; margin:12px auto; padding:4mm; display:flex; align-items:center; gap:10mm; background:#fff; page-break-after:always; }
+  .page img { width:175mm; aspect-ratio:4/3; object-fit:contain; border:1px solid #eee; border-radius:4mm; flex-shrink:0; }
+  .info { flex:1; }
+  .grade { color:#999; font-size:12pt; }
+  .name { font-size:30pt; font-weight:bold; letter-spacing:.15em; margin:4mm 0; }
+  .label { font-weight:bold; color:#5a9e7c; font-size:13pt; margin-top:5mm; }
+  .text { font-size:16pt; line-height:1.6; }
+  @media print {
+    .toolbar { display:none; }
+    body { background:#fff; }
+    .page { margin:0; box-shadow:none; }
+  }
+  @media screen { .page { box-shadow:0 2px 8px rgba(0,0,0,.15); } body { background:#ddd; } }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <span>圖片：</span>
+  <button id="cBtn" class="on">彩色</button><button id="bBtn">黑白線稿</button>
+  <span style="margin-left:16px">年級：</span>
+  <button id="allBtn" class="on">全部</button><button id="g2Btn">二年級</button><button id="g4Btn">四年級</button>
+</div>
+<div id="root"></div>
+<script>
+const G2 = [
+ ["守株待兔","比喻固守舊有的經驗，不知變通，或心存僥倖。","做事要懂得變通，不能守株待兔。"],
+ ["幸災樂禍","看到別人遭遇災禍而心裡高興。","朋友受傷時，我們應該關心他，不該幸災樂禍。"],
+ ["以卵擊石","拿雞蛋去碰石頭，比喻力量懸殊，不自量力。","對方實力太強，我們硬碰硬就是以卵擊石。"],
+ ["七手八腳","形容許多人一起忙亂地做事。","大家七手八腳地把教室布置好了。"],
+ ["河東獅吼","形容情緒激動時大聲怒吼。","他被吵醒後，像河東獅吼一樣大聲叫嚷。"],
+ ["赤手空拳","形容沒有任何工具或依靠。","他赤手空拳，把掉進水溝的小狗救了上來。"],
+ ["水深火熱","比喻處境非常困苦、危險。","災區的居民身處水深火熱之中，大家都盼望救援。"],
+ ["天馬行空","比喻想像或文思自由奔放，不受拘束。","他的故事天馬行空，每一頁都充滿驚喜。"],
+ ["氣急敗壞","因著急或生氣而慌張失態。","他忘了帶作業，氣急敗壞地跑回家拿。"],
+ ["平心靜氣","心情平靜，不急不躁。","考試遇到難題時，要平心靜氣地想一想。"],
+ ["平易近人","態度和藹，容易親近。","王老師很平易近人，同學都喜歡找她聊天。"],
+ ["對牛彈琴","比喻對不懂道理的人說話，白費力氣。","他根本不想聽，我講再多也是對牛彈琴。"]
+];
+const G4 = [
+ ["一目十行","一眼能看十行，形容閱讀速度很快。","他讀書很快，一目十行，很快就讀完了這本書。"],
+ ["樂而忘返","玩得非常開心，忘了該回去。","我們在海邊玩得樂而忘返，直到天黑才回家。"],
+ ["不假思索","不經過思考，隨口就做出反應。","老師一問問題，他不假思索就舉手回答。"],
+ ["弱不禁風","身體瘦弱，連一陣風都受不了。","他身體弱不禁風，所以要多運動、多吃營養的食物。"],
+ ["一念之差","只是一個念頭的不同，結果卻差很多。","他差點不寫作業，幸好一念之差，還是認真寫完了。"],
+ ["披荊斬棘","排除萬難，開闢出一條路。","登山隊員披荊斬棘，終於開出一條路。"],
+ ["乘風破浪","比喻勇往直前，不畏艱難險阻。","帆船乘風破浪，勇敢地向前駛去。"],
+ ["蛛絲馬跡","可以用來追查事情的細小線索。","偵探從蛛絲馬跡中，找到了失物的下落。"],
+ ["魂飛魄散","非常驚恐，嚇得失魂落魄。","看到大蛇突然出現，他嚇得魂飛魄散。"],
+ ["千里鵝毛","禮物雖然輕微，但情意深重。","這支筆雖然不貴，卻是千里鵝毛，朋友非常感動。"],
+ ["無獨有偶","類似的事物接連出現，不只一個。","今天下雨，明天也下雨，真是無獨有偶。"],
+ ["花言巧語","用好聽的話來討好或騙人。","他說話花言巧語，我們不能輕易相信。"],
+ ["餘音繞梁","歌聲美妙，餘韻在屋樑間迴盪不絕。","歌聲美妙動人，演唱結束後仍餘音繞梁。"],
+ ["怒髮衝冠","憤怒到頭髮都豎了起來。","聽到東西被弄壞，爸爸怒髮衝冠地大聲說話。"],
+ ["江郎才盡","比喻才華消耗殆盡，創作能力衰退。","他寫了很久都寫不出好故事，真像江郎才盡。"],
+ ["既往不咎","過去的過錯不再追究。","我們已經和好，過去的事就既往不咎吧。"],
+ ["初出茅廬","比喻初次踏入某個領域，經驗還不足。","他剛當上班長，就像初出茅廬，還需要多學習。"],
+ ["阮囊羞澀","形容身上沒有錢，非常窘迫。","買完書後，我的零用錢已經阮囊羞澀了。"],
+ ["陽奉陰違","表面答應，背地裡卻不照做。","他當面答應打掃，背地裡卻偷懶，真是陽奉陰違。"],
+ ["嘔心瀝血","費盡心思，非常努力地做事。","老師為了教好學生，嘔心瀝血地準備每一堂課。"],
+ ["痛定思痛","痛苦過後，仔細反省原因。","這次考試沒考好，我要痛定思痛，找出錯誤的原因。"],
+ ["臥薪嘗膽","刻苦自勵，立志完成目標。","他為了比賽每天早起練習，臥薪嘗膽，一定要贏。"],
+ ["哀鴻遍野","形容災難後到處都是受苦的人。","水災過後，村莊裡哀鴻遍野，大家都需要幫助。"],
+ ["神機妙算","預測事情非常準確，計謀高明。","他每次都能猜中結果，真是神機妙算。"],
+ ["一貧如洗","家中非常貧窮，一無所有。","家裡遭遇火災，一貧如洗，大家都很同情他們。"],
+ ["夜以繼日","日夜不停地工作或努力。","為了完成作品，他夜以繼日地工作。"],
+ ["流離失所","因戰亂或災害而四處流浪，沒有固定住處。","戰爭發生後，許多人流離失所，四處尋找安全的地方。"],
+ ["漸入佳境","情況逐漸好轉，越來越順利。","練習了幾天，他的鋼琴越彈越好，真是漸入佳境。"]
+];
+const ITEMS = [
+  ...G2.map((x,i)=>({grade:"二年級", n:"g2_"+String(i+1).padStart(2,"0"), name:x[0], meaning:x[1], sentence:x[2]})),
+  ...G4.map((x,i)=>({grade:"四年級", n:"g4_"+String(i+1).padStart(2,"0"), name:x[0], meaning:x[1], sentence:x[2]}))
+];
+let mode = "color", grade = "全部";
+function setOn(ids, id){ ids.forEach(i=>document.getElementById(i).classList.toggle("on", i===id)); }
+function render(){
+  const root = document.getElementById("root");
+  root.innerHTML = "";
+  ITEMS.filter(it => grade==="全部" || it.grade===grade).forEach(it=>{
+    const src = "../images/" + it.n + (mode==="color" ? "_color.png" : "_bw.png");
+    const div = document.createElement("div");
+    div.className = "page";
+    div.innerHTML = `<img src="${src}" alt="${it.name}">
+      <div class="info">
+        <div class="grade">${it.grade}</div>
+        <div class="name">${it.name}</div>
+        <div class="label">釋義</div>
+        <div class="text">${it.meaning}</div>
+        <div class="label">造句</div>
+        <div class="text">${it.sentence}</div>
+      </div>`;
+    root.appendChild(div);
+  });
+}
+document.getElementById("cBtn").onclick = ()=>{ mode="color"; setOn(["cBtn","bBtn"],"cBtn"); render(); };
+document.getElementById("bBtn").onclick = ()=>{ mode="bw"; setOn(["cBtn","bBtn"],"bBtn"); render(); };
+document.getElementById("allBtn").onclick = ()=>{ grade="全部"; setOn(["allBtn","g2Btn","g4Btn"],"allBtn"); render(); };
+document.getElementById("g2Btn").onclick = ()=>{ grade="二年級"; setOn(["allBtn","g2Btn","g4Btn"],"g2Btn"); render(); };
+document.getElementById("g4Btn").onclick = ()=>{ grade="四年級"; setOn(["allBtn","g2Btn","g4Btn"],"g4Btn"); render(); };
+render();
+</script>
+</body>
+</html>
