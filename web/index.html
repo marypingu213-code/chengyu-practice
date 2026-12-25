@@ -7,23 +7,19 @@
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; background: #fff8ec; color: #333; }
-  header { text-align: center; padding: 16px 12px 6px; }
+  header { text-align: center; padding: 20px 12px 8px; }
   header h1 { margin: 0 0 6px; font-size: 26px; }
   header p { margin: 0; color: #777; font-size: 14px; }
-  .bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 10px; }
+  .bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 12px; }
   .bar button, .btn { border: none; border-radius: 20px; padding: 8px 16px; font-size: 15px; background: #f4d6b0; color: #333; cursor: pointer; font-family: inherit; }
   .bar button.on { background: #7fc8a0; color: #fff; }
   .bar button.quiz { background: #f4a6a6; color: #fff; }
-
-  /* 圖卡列表：滿版 */
   .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; padding: 12px 2vw 30px; width: 100%; max-width: none; margin: 0; }
+  @media (max-width: 800px) { .grid { grid-template-columns: repeat(2, 1fr); } }
   .card { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.12); cursor: pointer; }
   .card img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #fff; display: block; }
   .card .cname { font-size: 20px; font-weight: bold; text-align: center; padding: 8px 4px 2px; letter-spacing: .1em; }
   .card .gr { font-size: 13px; color: #999; text-align: center; padding-bottom: 10px; }
-  @media (max-width: 800px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-
-  /* 釋義彈窗 */
   .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 10; align-items: center; justify-content: center; padding: 16px; }
   .modal.show { display: flex; }
   .box { background: #fff; border-radius: 16px; max-width: 720px; width: 100%; padding: 18px; position: relative; max-height: 95vh; overflow: auto; }
@@ -33,7 +29,7 @@
   .box .text { font-size: 17px; line-height: 1.6; }
   .close { position: absolute; top: 8px; right: 12px; border: none; background: none; font-size: 28px; cursor: pointer; color: #666; }
 
-  /* 成語測驗：滿版 */
+  /* 成語測驗：放大版面 */
   #quiz { display: none; max-width: 960px; margin: 0 auto; padding: 10px 16px 40px; }
   .qcard { background: #fff; border-radius: 18px; padding: 28px 32px; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
   #qProgress { color: #888; font-size: 20px; margin-bottom: 12px; }
@@ -58,7 +54,7 @@
   /* ===== 測驗滿版模式 ===== */
   body.quiz-mode { overflow: hidden; }
   body.quiz-mode header, body.quiz-mode .bar, body.quiz-mode footer, body.quiz-mode #cards { display: none !important; }
-  #quiz { position: fixed; inset: 0; z-index: 20; background: #fff8ec; padding: 2vh 3vw; overflow: auto; max-width: none; margin: 0; flex-direction: column; }
+  #quiz { display: none; position: fixed; inset: 0; z-index: 20; background: #fff8ec; padding: 2vh 3vw; overflow: auto; max-width: none; margin: 0; flex-direction: column; }
   #quiz.show { display: flex !important; }
   #quiz .qcard { flex: 1; width: 100%; display: flex; flex-direction: column; padding: 4vh 2vw 2vh; box-shadow: none; background: transparent; border-radius: 0; }
   #qProgress { font-size: clamp(24px, 2.6vw, 34px); color: #777; font-weight: bold; margin-bottom: 0; }
@@ -73,7 +69,21 @@
   .btn.conn { font-size: clamp(20px, 2vw, 28px); padding: 1.5vh 2vw; }
   .tip { font-size: clamp(18px, 1.8vw, 26px); margin-top: 2vh; }
   .back { position: fixed; top: 2vh; right: 2vw; margin: 0; font-size: 22px; z-index: 30; }
-#quiz{overflow:hidden!important}#quiz .qcard{padding:2vh 2vw!important}#qProgress{font-size:min(2vw,3.2vh)!important;margin-bottom:0!important}.qtext{font-size:min(3.6vw,6vh)!important;line-height:1.4!important;margin:1.5vh 0!important}.opts{flex:0 0 auto!important;justify-content:flex-start!important}.opts button{font-size:min(3.2vw,5vh)!important;min-height:0!important;padding:1.2vh 2vw!important;margin:0.8vh 0!important}.opts button .k{min-width:min(4vw,6vh)!important;height:min(4vw,6vh)!important;font-size:min(2.6vw,4vh)!important}.feedback{min-height:0!important;font-size:min(2vw,3.2vh)!important;margin-top:0.5vh!important}.row{margin-top:1vh!important}.next{font-size:min(2vw,3.2vh)!important;padding:1.2vh 2vw!important}#mbStatus{font-size:min(1.7vw,2.6vh)!important}.btn.conn{font-size:min(1.7vw,2.6vh)!important;padding:1vh 1.5vw!important}.tip{font-size:min(1.4vw,2.2vh)!important;padding:0.8vh 1.2vw!important;margin-top:1vh!important}
+
+  /* 測驗版面：不需滑動即可看到連線按鈕 */
+  #quiz { overflow: hidden; }
+  #quiz .qcard { padding: 2vh 2vw; }
+  #qProgress { font-size: min(2vw, 3.2vh); }
+  .qtext { font-size: min(3.6vw, 6vh); line-height: 1.4; margin: 1.5vh 0; }
+  .opts { flex: 0 0 auto; justify-content: flex-start; }
+  .opts button { font-size: min(3.2vw, 5vh); min-height: 0; padding: 1.2vh 2vw; margin: .8vh 0; }
+  .opts button .k { min-width: min(4vw, 6vh); height: min(4vw, 6vh); font-size: min(2.6vw, 4vh); }
+  .feedback { min-height: 0; font-size: min(2vw, 3.2vh); margin-top: .5vh; }
+  .row { margin-top: 1vh; }
+  .next { font-size: min(2vw, 3.2vh); padding: 1.2vh 2vw; }
+  #mbStatus { font-size: min(1.7vw, 2.6vh); }
+  .btn.conn { font-size: min(1.7vw, 2.6vh); padding: 1vh 1.5vw; }
+  .tip { font-size: min(1.4vw, 2.2vh); padding: .8vh 1.2vw; margin-top: 1vh; }
 </style>
 </head>
 <body>
@@ -223,14 +233,12 @@ function startQuiz() {
   qi = 0; score = 0; quizActive = true;
   document.getElementById("cards").style.display = "none";
   document.getElementById("bar").style.display = "none";
-  document.getElementById("quiz").classList.add("show");
-  document.body.classList.add("quiz-mode");
+  document.getElementById("quiz").classList.add("show"); document.body.classList.add("quiz-mode");
   showQ();
 }
 function showCards() {
   quizActive = false;
-  document.getElementById("quiz").classList.remove("show");
-  document.body.classList.remove("quiz-mode");
+  document.getElementById("quiz").classList.remove("show"); document.body.classList.remove("quiz-mode");
   document.getElementById("cards").style.display = "";
   document.getElementById("bar").style.display = "";
   renderCards();
