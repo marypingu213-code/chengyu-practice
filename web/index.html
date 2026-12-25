@@ -11,7 +11,7 @@
   header h1 { margin: 0 0 6px; font-size: 26px; }
   header p { margin: 0; color: #777; font-size: 14px; }
   .bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 12px; }
-  .bar button { border: none; border-radius: 20px; padding: 8px 16px; font-size: 15px; background: #f4d6b0; color: #333; cursor: pointer; }
+  .bar button, .btn { border: none; border-radius: 20px; padding: 8px 16px; font-size: 15px; background: #f4d6b0; color: #333; cursor: pointer; font-family: inherit; }
   .bar button.on { background: #7fc8a0; color: #fff; }
   .bar button.quiz { background: #f4a6a6; color: #fff; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; padding: 12px 16px 30px; max-width: 1200px; margin: 0 auto; }
@@ -27,16 +27,47 @@
   .box .label { color: #5a9e7c; font-weight: bold; margin-top: 8px; }
   .box .text { font-size: 17px; line-height: 1.6; }
   .close { position: absolute; top: 8px; right: 12px; border: none; background: none; font-size: 28px; cursor: pointer; color: #666; }
-  #quiz { display: none; max-width: 640px; margin: 0 auto; padding: 10px 16px 40px; }
-  .qcard { background: #fff; border-radius: 14px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
-  .qtext { font-size: 20px; line-height: 1.7; margin-bottom: 14px; }
-  .opts button { display: block; width: 100%; margin: 8px 0; padding: 12px; font-size: 18px; border: 2px solid #f4d6b0; border-radius: 12px; background: #fff; cursor: pointer; }
+
+  /* 成語測驗：放大版面 */
+  #quiz { display: none; max-width: 960px; margin: 0 auto; padding: 10px 16px 40px; }
+  .qcard { background: #fff; border-radius: 18px; padding: 28px 32px; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+  #qProgress { color: #888; font-size: 20px; margin-bottom: 12px; }
+  .qtext { font-size: 32px; line-height: 1.7; margin-bottom: 20px; }
+  .opts button { display: flex; align-items: center; gap: 16px; width: 100%; margin: 12px 0; padding: 20px 24px; font-size: 32px; border: 3px solid #f4d6b0; border-radius: 16px; background: #fff; cursor: pointer; font-family: inherit; text-align: left; }
+  .opts button .k { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; height: 48px; border-radius: 50%; background: #f4d6b0; font-size: 26px; font-weight: bold; }
   .opts button.right { background: #c8f0d6; border-color: #7fc8a0; }
+  .opts button.right .k { background: #7fc8a0; color: #fff; }
   .opts button.wrong { background: #f9d0d0; border-color: #e88; }
-  .feedback { min-height: 26px; margin-top: 8px; font-size: 16px; }
-  .next { margin-top: 10px; padding: 10px 22px; border: none; border-radius: 20px; background: #7fc8a0; color: #fff; font-size: 16px; cursor: pointer; display: none; }
-  .back { display: block; margin: 14px auto 0; }
+  .opts button.wrong .k { background: #e88; color: #fff; }
+  .feedback { min-height: 34px; margin-top: 10px; font-size: 22px; line-height: 1.6; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-top: 10px; }
+  .next { padding: 14px 30px; border: none; border-radius: 24px; background: #7fc8a0; color: #fff; font-size: 22px; cursor: pointer; display: none; font-family: inherit; }
+  .btn { font-size: 20px; padding: 12px 22px; }
+  .btn.conn { background: #8ec5f0; color: #fff; }
+  .btn.conn.ok { background: #7fc8a0; }
+  #mbStatus { font-size: 18px; color: #555; }
+  .tip { background: #fff3d6; border-radius: 12px; padding: 12px 16px; font-size: 17px; line-height: 1.7; margin-top: 16px; }
+  .back { display: block; margin: 18px auto 0; font-size: 20px; }
   footer { text-align: center; color: #999; font-size: 13px; padding-bottom: 24px; }
+
+  /* ===== 測驗滿版模式 ===== */
+  body.quiz-mode { overflow: hidden; }
+  body.quiz-mode header, body.quiz-mode .bar, body.quiz-mode footer, body.quiz-mode #cards { display: none !important; }
+  #quiz { display: none; position: fixed; inset: 0; z-index: 20; background: #fff8ec; padding: 2vh 3vw; overflow: auto; max-width: none; margin: 0; flex-direction: column; }
+  #quiz.show { display: flex !important; }
+  #quiz .qcard { flex: 1; width: 100%; display: flex; flex-direction: column; padding: 4vh 2vw 2vh; box-shadow: none; background: transparent; border-radius: 0; }
+  #qProgress { font-size: clamp(24px, 2.6vw, 34px); color: #777; font-weight: bold; margin-bottom: 0; }
+  .qtext { font-size: clamp(36px, 4.8vw, 68px); line-height: 1.5; margin: 3vh 0 4vh; }
+  .opts { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .opts button { font-size: clamp(36px, 4.6vw, 64px); padding: 2.5vh 2.5vw; margin: 1.5vh 0; border-width: 4px; min-height: 14vh; border-radius: 22px; }
+  .opts button .k { min-width: clamp(56px, 5vw, 84px); height: clamp(56px, 5vw, 84px); font-size: clamp(34px, 3.8vw, 56px); }
+  .feedback { font-size: clamp(26px, 3vw, 42px); min-height: 7vh; line-height: 1.5; }
+  .row { justify-content: space-between; margin-top: 2vh; }
+  .next { font-size: clamp(26px, 2.8vw, 40px); padding: 2vh 3.5vw; }
+  #mbStatus { font-size: clamp(20px, 2vw, 28px); }
+  .btn.conn { font-size: clamp(20px, 2vw, 28px); padding: 1.5vh 2vw; }
+  .tip { font-size: clamp(18px, 1.8vw, 26px); margin-top: 2vh; }
+  .back { position: fixed; top: 2vh; right: 2vw; margin: 0; font-size: 22px; z-index: 30; }
 </style>
 </head>
 <body>
@@ -59,13 +90,20 @@
 
 <section id="quiz">
   <div class="qcard">
-    <div id="qProgress" style="color:#888;margin-bottom:8px;"></div>
+    <div id="qProgress"></div>
     <div class="qtext" id="qText"></div>
     <div class="opts" id="qOpts"></div>
     <div class="feedback" id="qFeedback"></div>
-    <button class="next" id="qNext" onclick="nextQ()">下一題</button>
+    <div class="row">
+      <button class="btn conn" id="connBtn" onclick="connectMicrobit()">🔌 連接 micro:bit</button>
+      <span id="mbStatus">尚未連接（也可用鍵盤 1、2、3 作答）</span>
+      <button class="next" id="qNext" onclick="nextQ()">下一題</button>
+    </div>
+    <div class="tip">
+      <b>micro:bit 操作：</b>按 <b>A</b> 選第 1 個、按 <b>B</b> 選第 2 個、<b>A+B 同時按</b>選第 3 個；答完後<b>搖一搖</b>進入下一題。
+    </div>
   </div>
-  <button class="bar back" style="border:none;border-radius:20px;padding:8px 16px;background:#f4d6b0;cursor:pointer;" onclick="showCards()">回到圖卡</button>
+  <button class="btn back" onclick="showCards()">回到圖卡</button>
 </section>
 
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
@@ -133,9 +171,10 @@ const ITEMS = [
   ...G2.map((x, i) => ({ g: 2, n: "g2_" + pad(i + 1), name: x[0], m: x[1], s: x[2] })),
   ...G4.map((x, i) => ({ g: 4, n: "g4_" + pad(i + 1), name: x[0], m: x[1], s: x[2] }))
 ];
+const KEYS = ["A", "B", "C"];
 
 let grade = "all", mode = "color";
-let quizList = [], qi = 0, score = 0;
+let quizList = [], qi = 0, score = 0, answered = false, quizActive = false;
 
 function imgPath(it) { return "../images/" + it.n + (mode === "color" ? "_color.png" : "_bw.png"); }
 function pool() { return ITEMS.filter(it => grade === "all" || it.g === grade); }
@@ -175,20 +214,22 @@ function closeModal() { document.getElementById("modal").classList.remove("show"
 
 function startQuiz() {
   quizList = shuffle(pool().slice());
-  qi = 0; score = 0;
+  qi = 0; score = 0; quizActive = true;
   document.getElementById("cards").style.display = "none";
   document.getElementById("bar").style.display = "none";
-  document.getElementById("quiz").style.display = "block";
+  document.getElementById("quiz").classList.add("show"); document.body.classList.add("quiz-mode");
   showQ();
 }
 function showCards() {
-  document.getElementById("quiz").style.display = "none";
+  quizActive = false;
+  document.getElementById("quiz").classList.remove("show"); document.body.classList.remove("quiz-mode");
   document.getElementById("cards").style.display = "";
   document.getElementById("bar").style.display = "";
   renderCards();
 }
 
 function showQ() {
+  answered = false;
   const total = quizList.length;
   if (qi >= total) {
     document.getElementById("qProgress").textContent = "測驗完成";
@@ -199,35 +240,98 @@ function showQ() {
     return;
   }
   const it = quizList[qi];
-  // 二年級二選一，四年級三選一；全部時依該題年級決定選項數
   const k = (it.g === 2) ? 2 : 3;
   const others = shuffle(ITEMS.filter(x => x.n !== it.n && x.g === it.g)).slice(0, k - 1);
   const opts = shuffle([it, ...others]);
-  const blanked = it.s.replace(it.name, "______");
+  const blanked = it.s.replace(it.name, "＿＿＿＿");
 
   document.getElementById("qProgress").textContent = "第 " + (qi + 1) + " / " + total + " 題（" + it.g + "年級）";
   document.getElementById("qText").textContent = "請選出正確的成語：" + blanked;
-  document.getElementById("qOpts").innerHTML = opts.map(o =>
-    '<button onclick="answer(this, \'' + o.n + '\', \'' + it.n + '\')">' + o.name + '</button>').join("");
+  document.getElementById("qOpts").innerHTML = opts.map((o, i) =>
+    '<button onclick="answer(this, \'' + o.n + '\', \'' + it.n + '\')"><span class="k">' + KEYS[i] + '</span>' + o.name + '</button>').join("");
   document.getElementById("qFeedback").textContent = "";
   document.getElementById("qNext").style.display = "none";
 }
 
 function answer(btn, chosen, correct) {
+  if (answered) return;
+  answered = true;
   const all = document.querySelectorAll("#qOpts button");
   all.forEach(b => b.disabled = true);
   const it = ITEMS.find(x => x.n === correct);
   if (chosen === correct) {
     btn.classList.add("right"); score++;
-    document.getElementById("qFeedback").textContent = "答對了！釋義：" + it.m;
+    document.getElementById("qFeedback").textContent = "✅ 答對了！釋義：" + it.m;
   } else {
     btn.classList.add("wrong");
-    all.forEach(b => { if (b.textContent === it.name) b.classList.add("right"); });
-    document.getElementById("qFeedback").textContent = "答錯了。正確答案是「" + it.name + "」，釋義：" + it.m;
+    all.forEach(b => { if (b.textContent.endsWith(it.name)) b.classList.add("right"); });
+    document.getElementById("qFeedback").textContent = "❌ 答錯了。正確答案是「" + it.name + "」，釋義：" + it.m;
   }
   document.getElementById("qNext").style.display = "inline-block";
 }
-function nextQ() { qi++; showQ(); }
+function nextQ() { if (!quizActive) return; qi++; showQ(); }
+
+// ===== 輸入：micro:bit 或鍵盤 =====
+function pick(i) {
+  if (!quizActive || answered) return;
+  const btns = document.querySelectorAll("#qOpts button");
+  if (i < btns.length) btns[i].click();
+}
+function handleInput(key) {
+  if (key === "A") pick(0);
+  else if (key === "B") pick(1);
+  else if (key === "C") pick(2);
+  else if (key === "N") { if (answered) nextQ(); }
+}
+document.addEventListener("keydown", e => {
+  if (!quizActive) return;
+  if (e.key === "1") pick(0);
+  else if (e.key === "2") pick(1);
+  else if (e.key === "3") pick(2);
+  else if (e.key === "Enter" || e.key.toLowerCase() === "n") handleInput("N");
+});
+
+// ===== micro:bit（Web Serial，Chrome / Edge）=====
+let port = null;
+function setStatus(text, ok) {
+  document.getElementById("mbStatus").textContent = text;
+  document.getElementById("connBtn").classList.toggle("ok", !!ok);
+}
+async function connectMicrobit() {
+  if (!("serial" in navigator)) {
+    alert("此瀏覽器不支援 micro:bit 連線，請改用 Chrome 或 Edge 電腦版。");
+    return;
+  }
+  try {
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    setStatus("✅ 已連接 micro:bit，可以開始作答", true);
+    readLoop();
+  } catch (e) {
+    setStatus("連接失敗：" + e.message + "（請確認已關閉 Mu 編輯器）", false);
+  }
+}
+async function readLoop() {
+  const decoder = new TextDecoderStream();
+  port.readable.pipeTo(decoder.writable).catch(() => {});
+  const reader = decoder.readable.getReader();
+  let buf = "";
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += value;
+      let idx;
+      while ((idx = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, idx).trim();
+        buf = buf.slice(idx + 1);
+        handleInput(line);
+      }
+    }
+  } catch (e) {
+    setStatus("micro:bit 連線中斷，請重新連接", false);
+  }
+}
 
 renderCards();
 </script>
