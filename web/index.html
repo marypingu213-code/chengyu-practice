@@ -84,6 +84,15 @@
   #mbStatus { font-size: min(1.7vw, 2.6vh); }
   .btn.conn { font-size: min(1.7vw, 2.6vh); padding: 1vh 1.5vw; }
   .tip { font-size: min(1.4vw, 2.2vh); padding: .8vh 1.2vw; margin-top: 1vh; }
+
+  /* 成語影片 */
+  .card { position: relative; }
+  .card .vtag { position: absolute; top: 8px; right: 8px; background: #f4a6a6; color: #fff; font-size: 14px; font-weight: bold; border-radius: 14px; padding: 4px 10px; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+  .box video { display: none; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; background: #fff8ec; }
+  .box.playing video { display: block; }
+  .box.playing #mImg { display: none; }
+  #mVideoBtn { display: none; margin-top: 10px; background: #f4a6a6; color: #fff; }
+  .box.has-video #mVideoBtn { display: inline-block; }
 </style>
 </head>
 <body>
@@ -126,6 +135,8 @@
   <div class="box">
     <button class="close" onclick="closeModal()">×</button>
     <img id="mImg" src="" alt="">
+    <video id="mVideo" controls playsinline preload="none"></video>
+    <button class="btn" id="mVideoBtn" onclick="toggleVideo()">▶ 看影片</button>
     <h2 id="mName"></h2>
     <div class="label">釋義</div>
     <div class="text" id="mMeaning"></div>
@@ -189,6 +200,9 @@ const ITEMS = [
 ];
 const KEYS = ["A", "B", "C"];
 
+// 有影片的成語：把影片存成 videos/編號.mp4（例如 g2_06.mp4），再把編號加進這裡
+const VIDEOS = ["g2_06", "g2_10", "g2_11", "g2_12", "g4_11", "g4_13", "g4_18", "g4_21", "g4_24"];
+
 let grade = "all", mode = "color";
 let quizList = [], qi = 0, score = 0, answered = false, quizActive = false;
 
@@ -214,6 +228,7 @@ function renderCards() {
   document.getElementById("cards").innerHTML = pool().map(it =>
     '<div class="card" onclick="showDetail(\'' + it.n + '\')">' +
     '<img src="' + imgPath(it) + '" alt="' + it.name + '" loading="lazy">' +
+    (VIDEOS.includes(it.n) ? '<div class="vtag">▶ 影片</div>' : '') +
     '<div class="cname">' + it.name + '</div>' +
     '<div class="gr">' + it.g + '年級</div></div>').join("");
 }
@@ -224,9 +239,27 @@ function showDetail(n) {
   document.getElementById("mName").textContent = it.name;
   document.getElementById("mMeaning").textContent = it.m;
   document.getElementById("mSentence").textContent = it.s;
+  stopVideo();
+  const hasVideo = VIDEOS.includes(it.n);
+  document.querySelector("#modal .box").classList.toggle("has-video", hasVideo);
+  if (hasVideo) document.getElementById("mVideo").src = "../videos/" + it.n + ".mp4";
   document.getElementById("modal").classList.add("show");
 }
-function closeModal() { document.getElementById("modal").classList.remove("show"); }
+function closeModal() { stopVideo(); document.getElementById("modal").classList.remove("show"); }
+
+function stopVideo() {
+  document.getElementById("mVideo").pause();
+  document.querySelector("#modal .box").classList.remove("playing");
+  document.getElementById("mVideoBtn").textContent = "▶ 看影片";
+}
+function toggleVideo() {
+  const box = document.querySelector("#modal .box"), v = document.getElementById("mVideo");
+  if (box.classList.contains("playing")) { stopVideo(); return; }
+  box.classList.add("playing");
+  document.getElementById("mVideoBtn").textContent = "🖼️ 看圖片";
+  v.currentTime = 0;
+  v.play().catch(() => {});
+}
 
 function startQuiz() {
   quizList = shuffle(ITEMS.filter(x => x.g === 4));
