@@ -73,6 +73,7 @@
   .btn.conn { font-size: clamp(20px, 2vw, 28px); padding: 1.5vh 2vw; }
   .tip { font-size: clamp(18px, 1.8vw, 26px); margin-top: 2vh; }
   .back { position: fixed; top: 2vh; right: 2vw; margin: 0; font-size: 22px; z-index: 30; }
+#quiz{overflow:hidden!important}#quiz .qcard{padding:2vh 2vw!important}#qProgress{font-size:min(2vw,3.2vh)!important;margin-bottom:0!important}.qtext{font-size:min(3.6vw,6vh)!important;line-height:1.4!important;margin:1.5vh 0!important}.opts{flex:0 0 auto!important;justify-content:flex-start!important}.opts button{font-size:min(3.2vw,5vh)!important;min-height:0!important;padding:1.2vh 2vw!important;margin:0.8vh 0!important}.opts button .k{min-width:min(4vw,6vh)!important;height:min(4vw,6vh)!important;font-size:min(2.6vw,4vh)!important}.feedback{min-height:0!important;font-size:min(2vw,3.2vh)!important;margin-top:0.5vh!important}.row{margin-top:1vh!important}.next{font-size:min(2vw,3.2vh)!important;padding:1.2vh 2vw!important}#mbStatus{font-size:min(1.7vw,2.6vh)!important}.btn.conn{font-size:min(1.7vw,2.6vh)!important;padding:1vh 1.5vw!important}.tip{font-size:min(1.4vw,2.2vh)!important;padding:0.8vh 1.2vw!important;margin-top:1vh!important}
 </style>
 </head>
 <body>
@@ -218,7 +219,7 @@ function showDetail(n) {
 function closeModal() { document.getElementById("modal").classList.remove("show"); }
 
 function startQuiz() {
-  quizList = shuffle(pool().slice());
+  quizList = shuffle(ITEMS.filter(x => x.g === 4));
   qi = 0; score = 0; quizActive = true;
   document.getElementById("cards").style.display = "none";
   document.getElementById("bar").style.display = "none";
