@@ -85,6 +85,9 @@
   .btn.conn { font-size: min(1.7vw, 2.6vh); padding: 1vh 1.5vw; }
   .tip { font-size: min(1.4vw, 2.2vh); padding: .8vh 1.2vw; margin-top: 1vh; }
 
+  /* 二下圖卡是 16:9 橫圖 */
+  .card.wide img, .box.wide img { aspect-ratio: 16 / 9; }
+
   /* 成語影片 */
   .card { position: relative; }
   .card .vtag { position: absolute; top: 8px; right: 8px; background: #f4a6a6; color: #fff; font-size: 14px; font-weight: bold; border-radius: 14px; padding: 4px 10px; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
@@ -104,10 +107,9 @@
 
 <div class="bar" id="bar">
   <button id="gAll" class="on" onclick="setGrade('all')">全部</button>
-  <button id="g2" onclick="setGrade(2)">二年級</button>
+  <button id="g2" onclick="setGrade(2)">二上</button>
+  <button id="g2b" onclick="setGrade('2b')">二下</button>
   <button id="g4" onclick="setGrade(4)">四年級</button>
-  <button id="cBtn" class="on" onclick="setMode('color')">彩色</button>
-  <button id="bBtn" onclick="setMode('bw')">黑白線稿</button>
   <button class="quiz" onclick="startQuiz()">成語測驗</button>
 </div>
 
@@ -147,6 +149,7 @@
 
 <footer>適合國小二年級與四年級學生｜釋義與造句為教學用改寫，請老師再檢視</footer>
 
+<script src="../data/g2b.js"></script>
 <script>
 const G2 = [
   ["守株待兔","比喻固守舊有的經驗，不知變通，或心存僥倖。","做事要懂得變通，不能守株待兔。"],
@@ -195,18 +198,21 @@ const G4 = [
 
 const pad = i => String(i).padStart(2, "0");
 const ITEMS = [
-  ...G2.map((x, i) => ({ g: 2, n: "g2_" + pad(i + 1), name: x[0], m: x[1], s: x[2] })),
-  ...G4.map((x, i) => ({ g: 4, n: "g4_" + pad(i + 1), name: x[0], m: x[1], s: x[2] }))
+  ...G2.map((x, i) => ({ g: 2, gr: "二上", n: "g2_" + pad(i + 1), name: x[0], m: x[1], s: x[2] })),
+  ...G2B.map(x => ({ g: "2b", gr: "二下", n: x[0], name: x[1], m: x[2], s: x[3] })),
+  ...G4.map((x, i) => ({ g: 4, gr: "四年級", n: "g4_" + pad(i + 1), name: x[0], m: x[1], s: x[2] }))
 ];
 const KEYS = ["A", "B", "C"];
 
 // 有影片的成語：把影片存成 videos/編號.mp4（例如 g2_06.mp4），再把編號加進這裡
 const VIDEOS = ["g2_06", "g2_10", "g2_11", "g2_12", "g4_02", "g4_03", "g4_05", "g4_10", "g4_11", "g4_13", "g4_16", "g4_17", "g4_18", "g4_19", "g4_20", "g4_21", "g4_24", "g4_27"];
 
-let grade = "all", mode = "color";
+let grade = "all";
 let quizList = [], qi = 0, score = 0, answered = false, quizActive = false;
 
-function imgPath(it) { return "../images/" + it.n + (mode === "color" ? "_color.png" : "_bw.png"); }
+// 小圖給圖卡列表，大圖給點開後的畫面
+function thumbPath(it) { return "../images/thumb/" + it.n + ".webp"; }
+function imgPath(it) { return "../images/web/" + it.n + ".webp"; }
 function pool() { return ITEMS.filter(it => grade === "all" || it.g === grade); }
 function shuffle(a) { return a.sort(() => Math.random() - 0.5); }
 
@@ -214,28 +220,28 @@ function setGrade(g) {
   grade = g;
   document.getElementById("gAll").classList.toggle("on", g === "all");
   document.getElementById("g2").classList.toggle("on", g === 2);
+  document.getElementById("g2b").classList.toggle("on", g === "2b");
   document.getElementById("g4").classList.toggle("on", g === 4);
+  history.replaceState(null, "", g === "all" ? location.pathname + location.search : "#" + g);
   showCards();
 }
-function setMode(m) {
-  mode = m;
-  document.getElementById("cBtn").classList.toggle("on", m === "color");
-  document.getElementById("bBtn").classList.toggle("on", m === "bw");
-  renderCards();
-}
-
 function renderCards() {
   document.getElementById("cards").innerHTML = pool().map(it =>
-    '<div class="card" onclick="showDetail(\'' + it.n + '\')">' +
-    '<img src="' + imgPath(it) + '" alt="' + it.name + '" loading="lazy">' +
+    '<div class="card' + (it.g === "2b" ? " wide" : "") + '" onclick="showDetail(\'' + it.n + '\')">' +
+    '<img src="' + thumbPath(it) + '" alt="' + it.name + '" loading="lazy">' +
     (VIDEOS.includes(it.n) ? '<div class="vtag">▶ 影片</div>' : '') +
     '<div class="cname">' + it.name + '</div>' +
-    '<div class="gr">' + it.g + '年級</div></div>').join("");
+    '<div class="gr">' + it.gr + '</div></div>').join("");
 }
 
 function showDetail(n) {
   const it = ITEMS.find(x => x.n === n);
-  document.getElementById("mImg").src = imgPath(it);
+  // 先放小圖，大圖載入好再換上
+  const img = document.getElementById("mImg"), big = new Image();
+  img.src = thumbPath(it); img.alt = it.name; img.dataset.n = n;
+  big.onload = () => { if (img.dataset.n === n) img.src = big.src; };
+  big.src = imgPath(it);
+  document.querySelector("#modal .box").classList.toggle("wide", it.g === "2b");
   document.getElementById("mName").textContent = it.name;
   document.getElementById("mMeaning").textContent = it.m;
   document.getElementById("mSentence").textContent = it.s;
@@ -262,7 +268,7 @@ function toggleVideo() {
 }
 
 function startQuiz() {
-  quizList = shuffle(ITEMS.filter(x => x.g === 4));
+  quizList = shuffle(ITEMS.filter(x => x.g === (grade === "2b" ? "2b" : 4)));
   qi = 0; score = 0; quizActive = true;
   document.getElementById("cards").style.display = "none";
   document.getElementById("bar").style.display = "none";
@@ -289,12 +295,12 @@ function showQ() {
     return;
   }
   const it = quizList[qi];
-  const k = (it.g === 2) ? 2 : 3;
+  const k = (it.g === 4) ? 3 : 2;
   const others = shuffle(ITEMS.filter(x => x.n !== it.n && x.g === it.g)).slice(0, k - 1);
   const opts = shuffle([it, ...others]);
   const blanked = it.s.replace(it.name, "＿＿＿＿");
 
-  document.getElementById("qProgress").textContent = "第 " + (qi + 1) + " / " + total + " 題（" + it.g + "年級）";
+  document.getElementById("qProgress").textContent = "第 " + (qi + 1) + " / " + total + " 題（" + it.gr + "）";
   document.getElementById("qText").textContent = "請選出正確的成語：" + blanked;
   document.getElementById("qOpts").innerHTML = opts.map((o, i) =>
     '<button onclick="answer(this, \'' + o.n + '\', \'' + it.n + '\')"><span class="k">' + KEYS[i] + '</span>' + o.name + '</button>').join("");
@@ -382,7 +388,9 @@ async function readLoop() {
   }
 }
 
-renderCards();
+// 網址加上 #2、#2b、#4 可直接打開二上、二下、四年級
+const startGrade = { "#2": 2, "#2b": "2b", "#4": 4 }[location.hash];
+if (startGrade) setGrade(startGrade); else renderCards();
 </script>
 </body>
 </html>

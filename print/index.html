@@ -27,12 +27,11 @@
 </head>
 <body>
 <div class="toolbar">
-  <span>圖片：</span>
-  <button id="cBtn" class="on">彩色</button><button id="bBtn">黑白線稿</button>
-  <span style="margin-left:16px">年級：</span>
-  <button id="allBtn" class="on">全部</button><button id="g2Btn">二年級</button><button id="g4Btn">四年級</button>
+  <span>年級：</span>
+  <button id="allBtn" class="on">全部</button><button id="g2Btn">二上</button><button id="g2bBtn">二下</button><button id="g4Btn">四年級</button>
 </div>
 <div id="root"></div>
+<script src="../data/g2b.js"></script>
 <script>
 const G2 = [
  ["守株待兔","比喻固守舊有的經驗，不知變通，或心存僥倖。","做事要懂得變通，不能守株待兔。"],
@@ -79,16 +78,17 @@ const G4 = [
  ["漸入佳境","情況逐漸好轉，越來越順利。","練習了幾天，他的鋼琴越彈越好，真是漸入佳境。"]
 ];
 const ITEMS = [
-  ...G2.map((x,i)=>({grade:"二年級", n:"g2_"+String(i+1).padStart(2,"0"), name:x[0], meaning:x[1], sentence:x[2]})),
+  ...G2.map((x,i)=>({grade:"二上", n:"g2_"+String(i+1).padStart(2,"0"), name:x[0], meaning:x[1], sentence:x[2]})),
+  ...G2B.map(x=>({grade:"二下", n:x[0], name:x[1], meaning:x[2], sentence:x[3]})),
   ...G4.map((x,i)=>({grade:"四年級", n:"g4_"+String(i+1).padStart(2,"0"), name:x[0], meaning:x[1], sentence:x[2]}))
 ];
-let mode = "color", grade = "全部";
+let grade = "全部";
 function setOn(ids, id){ ids.forEach(i=>document.getElementById(i).classList.toggle("on", i===id)); }
 function render(){
   const root = document.getElementById("root");
   root.innerHTML = "";
   ITEMS.filter(it => grade==="全部" || it.grade===grade).forEach(it=>{
-    const src = "../images/" + it.n + (mode==="color" ? "_color.png" : "_bw.png");
+    const src = "../images/web/" + it.n + ".webp";
     const div = document.createElement("div");
     div.className = "page";
     div.innerHTML = `<img src="${src}" alt="${it.name}">
@@ -103,11 +103,10 @@ function render(){
     root.appendChild(div);
   });
 }
-document.getElementById("cBtn").onclick = ()=>{ mode="color"; setOn(["cBtn","bBtn"],"cBtn"); render(); };
-document.getElementById("bBtn").onclick = ()=>{ mode="bw"; setOn(["cBtn","bBtn"],"bBtn"); render(); };
-document.getElementById("allBtn").onclick = ()=>{ grade="全部"; setOn(["allBtn","g2Btn","g4Btn"],"allBtn"); render(); };
-document.getElementById("g2Btn").onclick = ()=>{ grade="二年級"; setOn(["allBtn","g2Btn","g4Btn"],"g2Btn"); render(); };
-document.getElementById("g4Btn").onclick = ()=>{ grade="四年級"; setOn(["allBtn","g2Btn","g4Btn"],"g4Btn"); render(); };
+document.getElementById("allBtn").onclick = ()=>{ grade="全部"; setOn(["allBtn","g2Btn","g2bBtn","g4Btn"],"allBtn"); render(); };
+document.getElementById("g2Btn").onclick = ()=>{ grade="二上"; setOn(["allBtn","g2Btn","g2bBtn","g4Btn"],"g2Btn"); render(); };
+document.getElementById("g2bBtn").onclick = ()=>{ grade="二下"; setOn(["allBtn","g2Btn","g2bBtn","g4Btn"],"g2bBtn"); render(); };
+document.getElementById("g4Btn").onclick = ()=>{ grade="四年級"; setOn(["allBtn","g2Btn","g2bBtn","g4Btn"],"g4Btn"); render(); };
 render();
 </script>
 </body>
